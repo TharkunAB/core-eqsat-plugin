@@ -1,0 +1,68 @@
+cabal-version: 3.4
+name: core-eqsat-plugin
+version: 0.1.0.0
+synopsis: Cranelift-style acyclic e-graph Core-to-Core optimization plugin for GHC
+description:
+  @core-eqsat-plugin@ implements a self-contained Cranelift-style acyclic
+  e-graph ('Core.EqSat.AEGraph') and GHC Core-to-Core optimization plugin
+  ('Core.EqSat.Plugin').
+  .
+  Following Chris Fallin's aegraph design for Cranelift, the arena is a
+  strictly acyclic append-only DAG with persistent union nodes ('AEUnion'),
+  scoped Global Value Numbering (GVN), eager directional rewriting at
+  node-construction time, and single-pass bottom-up cost-guided extraction.
+  .
+  The plugin performs unboxed @Int#@ and @Word#@ arithmetic identities,
+  constant folding, and strength reduction, boxed @Int@ and @Word@ algebraic
+  simplifications, @Bool@ double-negation elimination, scoped GVN, and
+  type-preserving list algebra and fusion rewrites.
+
+homepage: https://github.com/TharkunAB/core-eqsat-plugin
+bug-reports: https://github.com/TharkunAB/core-eqsat-plugin/issues
+license: BSD-3-Clause
+license-file: LICENSE
+author: Matthias Pall Gissurarson
+maintainer: mpg@mpg.is
+copyright: 2026 Tharkun AB and Matthias Pall Gissurarson
+category: Compiler Plugins, Optimization
+build-type: Simple
+extra-doc-files:
+  CHANGELOG.md
+  README.md
+
+source-repository head
+  type: git
+  location: https://github.com/TharkunAB/core-eqsat-plugin.git
+
+common warnings
+  ghc-options: -Wall
+  default-language: GHC2024
+
+library
+  import: warnings
+  hs-source-dirs: src
+  exposed-modules:
+    Core.EqSat.AEGraph
+    Core.EqSat.Plugin
+
+  build-depends:
+    base >=4.20 && <5,
+    containers >=0.6 && <0.9,
+    ghc >=9.10 && <10.3,
+    hashable >=1.4 && <1.6,
+    unordered-containers >=0.2 && <0.3,
+
+test-suite core-eqsat-plugin-test
+  import: warnings
+  type: exitcode-stdio-1.0
+  hs-source-dirs: test
+  main-is: Main.hs
+  ghc-options: -dynamic-too
+  other-modules:
+    AEGraphTarget
+
+  build-depends:
+    base,
+    containers,
+    core-eqsat-plugin,
+    hashable,
